@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070a13" />
+  <title>Priya Roy | Inventory + Accounting OS</title>
+  <style>
+    :root {
+      --bg-primary: #070a13;
+      --bg-surface: #111827;
+      --accent: #3b82f6;
+      --accent-success: #10b981;
+      --accent-warning: #f59e0b;
+      --accent-danger: #ef4444;
+      --admin-purple: #8b5cf6;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --transition-smooth: transform 0.22s ease, opacity 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      background: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: Segoe UI, Roboto, system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    img, video, canvas, svg { max-width: 100%; display: block; }
+
+    .container {
+      width: min(1400px, calc(100% - 1rem));
+      margin: 0 auto;
+      padding: 0.85rem;
+    }
+
+    #auth-gateway {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(17, 24, 39, 0.84);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 22px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.72);
+      padding: 1.4rem;
+      transition: var(--transition-smooth);
+      will-change: transform, opacity;
+    }
+
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; animation: fadeIn 0.22s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .gate-title {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin-bottom: 0.35rem;
+    }
+
+    .gate-subtitle {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+      margin-bottom: 1.2rem;
+    }
+
+    .brand-title {
+      display: inline-block;
+      background: linear-gradient(90deg, #93c5fd 0%, #60a5fa 25%, #a78bfa 55%, #818cf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: titleGlow 2.8s ease-in-out infinite;
+      will-change: text-shadow, transform;
+    }
+
+    @keyframes titleGlow {
+      0%, 100% {
+        text-shadow: 0 0 8px rgba(59,130,246,0.24), 0 0 18px rgba(139,92,246,0.12);
+        transform: translateY(0);
+      }
+      50% {
+        text-shadow: 0 0 14px rgba(59,130,246,0.6), 0 0 26px rgba(139,92,246,0.32);
+        transform: translateY(-1px);
+      }
+    }
+
+    #main-system { display: none; animation: fadeIn 0.28s ease; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid #1f2937;
+    }
+
+    h1 {
+      font-size: clamp(1.25rem, 2.4vw, 1.8rem);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .brand { color: var(--accent); }
+    .admin-tag {
+      display: inline-block;
+      color: var(--admin-purple);
+      font-size: 0.86rem;
+      border: 1px solid var(--admin-purple);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      margin-left: 0.55rem;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #1f2937;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    .nav-tabs::-webkit-scrollbar { height: 6px; }
+    .nav-tabs::-webkit-scrollbar-thumb { background: #374151; border-radius: 999px; }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      touch-action: manipulation;
+    }
+    .tab-btn.active { background: rgba(59,130,246,0.12); color: var(--accent); }
+    .tab-btn.admin-tab-btn.active { background: rgba(139,92,246,0.12); color: var(--admin-purple); }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .card, .panel {
+      background: var(--bg-surface);
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 1rem;
+      transition: var(--transition-smooth);
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      will-change: transform;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: var(--accent);
+    }
+    .card.success::before { background: var(--accent-success); }
+    .card.danger::before { background: var(--accent-danger); }
+    .card.admin::before { background: var(--admin-purple); }
+
+    .card-title { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .card-value { font-size: clamp(1.2rem, 2.2vw, 1.7rem); font-weight: 700; margin-top: 0.45rem; line-height: 1.15; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 1rem;
+    }
+
+    .panel:hover, .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255,255,255,0.1);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+    }
+
+    h3 {
+      margin-bottom: 1rem;
+      font-size: 1.02rem;
+      line-height: 1.25;
+    }
+
+    .form-group { margin-bottom: 0.95rem; text-align: left; }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    input, select {
+      width: 100%;
+      background: #070a13;
+      border: 1px solid #1f2937;
+      color: var(--text-main);
+      padding: 0.82rem;
+      border-radius: 10px;
+      font-size: 16px;
+      min-height: 46px;
+      transition: var(--transition-smooth);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+
+    button {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.86rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.95rem;
+      min-height: 46px;
+      transition: var(--transition-smooth);
+      touch-action: manipulation;
+    }
+
+    button:hover { opacity: 0.96; transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button.admin-btn { background: var(--admin-purple); }
+    button.action-btn {
+      background: transparent;
+      color: var(--accent-danger);
+      border: 1px solid rgba(239,68,68,0.2);
+      width: auto;
+      padding: 0.35rem 0.7rem;
+      min-height: 0;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .auth-switch-link {
+      font-size: 0.84rem;
+      color: var(--accent);
+      cursor: pointer;
+      display: inline-block;
+      margin-top: 0.9rem;
+      text-decoration: none;
+    }
+
+    .auth-switch-link:hover { text-decoration: underline; }
+
+    .table-container {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.85rem;
+      border-bottom: 1px solid #1f2937;
+      white-space: nowrap;
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge.in-stock { background: rgba(16,185,129,0.1); color: var(--accent-success); }
+    .badge.low { background: rgba(245,158,11,0.1); color: var(--accent-warning); }
+    .badge.out { background: rgba(239,68,68,0.1); color: var(--accent-danger); }
+    .badge.admin-role { background: rgba(139,92,246,0.1); color: var(--admin-purple); }
+
+    .ai-pulse {
+      background: linear-gradient(135deg, #131235 0%, #111827 100%);
+      border: 1px solid #312e81;
+    }
+
+    .ai-suggestion {
+      background: rgba(255,255,255,0.02);
+      border-left: 3px solid var(--accent);
+      padding: 0.75rem;
+      margin-top: 0.75rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      margin-top: 0.55rem;
+      display: none;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .status-msg.error { color: var(--accent-danger); }
+    .status-msg.success { color: var(--accent-success); }
+
+    .section-title { margin-bottom: 0.9rem; font-size: 1rem; }
+    .small-note { color: var(--text-muted); font-size: 0.83rem; margin-top: 0.6rem; line-height: 1.45; }
+    .inline-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+    .loading {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .container { width: min(100%, calc(100% - 0.7rem)); padding: 0.5rem; }
+      .auth-card { padding: 1.15rem; border-radius: 18px; }
+      .dashboard-grid { grid-template-columns: 1fr 1fr; }
+      .panel { padding: 0.9rem; }
+      th, td { padding: 0.72rem; }
+    }
+
+    @media (max-width: 520px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .inline-row { grid-template-columns: 1fr; }
+      .tab-btn { padding: 0.5rem 0.8rem; font-size: 0.92rem; }
+      .card-value { font-size: 1.16rem; }
+      h1 { font-size: 1.18rem; }
+      .admin-tag { margin-left: 0; margin-top: 0.45rem; }
+      .top-actions { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="auth-gateway">
+  <div class="auth-card">
+    <div id="panel-signin" class="auth-panel active">
+      <div class="gate-title"><span class="brand-title">Priya Roy</span> <span style="color:var(--accent);">OS</span></div>
+      <div class="gate-subtitle">Sign in to access inventory, accounting, and admin controls.</div>
+      <form onsubmit="event.preventDefault(); verifySignIn();">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="login-user" placeholder="e.g., priyaroy" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+        <button type="submit" style="background: var(--admin-purple);">Verify Identity</button>
+        <div id="login-error" class="status-msg error">Invalid Username or Password.</div>
+      </form>
+      <div style="margin-top: 1rem; display:flex; justify-content:space-between; gap: 1rem;">
+        <span class="auth-switch-link" onclick="switchAuthPanel('panel-forgot')">Forgot Key?</span>
+        <span class="auth-switch-link" onclick="switchAuthPanel('panel-signup')">Create Account</span>
+      </div>
+    </div>
+
+    <div id="panel-signup" class="auth-panel">
+      <div class="gate-title">Initialize <span style="color:var(--accent-success);">Node</span></div>
+      <div class="gate-subtitle">Create a new user with separate inventory and accounting storage.</div>
+      <form onsubmit="event.preventDefault(); executeSignUp();">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="reg-name" placeholder="e.g., Alok Sharma" autocomplete="name" required>
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="reg-user" placeholder="e.g., alok_ops" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-pass" placeholder="Minimum 8 characters" autocomplete="new-password" required>
+        </div>
+        <button type="submit" style="background: var(--accent-success);">Register Node</button>
+        <div id="reg-success" class="status-msg success"></div>
+      </form>
+      <span class="auth-switch-link" onclick="switchAuthPanel('panel-signin')">Return to Authentication Gate</span>
+    </div>
+
+    <div id="panel-forgot" class="auth-panel">
+      <div class="gate-title">Key <span style="color:var(--accent-warning);">Recovery</span></div>
+      <div class="gate-subtitle">Demo recovery flow. No password is revealed directly.</div>
+      <form onsubmit="event.preventDefault(); executeRecovery();">
+        <div class="form-group">
+          <label>Username for Recovery</label>
+          <input type="text" id="recover-user" placeholder="e.g., priyaroy" required>
+        </div>
+        <button type="submit" style="background: var(--accent-warning); color:#000;">Trigger Reset Protocol</button>
+        <div id="recover-msg" class="status-msg"></div>
+      </form>
+      <span class="auth-switch-link" onclick="switchAuthPanel('panel-signin')">Return to Authentication Gate</span>
+    </div>
+  </div>
+</div>
+
+<div id="main-system" class="container">
+  <header>
+    <h1>Priya Roy <span class="brand">Inventory + Accounting OS</span> <span class="admin-tag" id="header-user-tag">HQ Admin Mode</span></h1>
+    <div class="top-actions">
+      <div id="realtime-clock" style="font-size:0.88rem; color:var(--text-muted);"></div>
+      <button onclick="terminateSession()" class="action-btn" style="border-radius:999px; padding:0.35rem 1rem;">Lock System</button>
+    </div>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('inventory-view', this)">Inventory</button>
+    <button class="tab-btn" onclick="switchTab('accounts-view', this)">Accounting</button>
+    <button class="tab-btn admin-tab-btn" onclick="switchTab('admin-view', this)">HQ Control</button>
+  </div>
+
+  <div id="inventory-view" class="view-section active">
+    <div class="dashboard-grid">
+      <div class="card"><div class="card-title">Total Valuation</div><div class="card-value" id="total-valuation">₹0</div></div>
+      <div class="card success"><div class="card-title">Active SKUs</div><div class="card-value" id="active-skus">0</div></div>
+      <div class="card danger"><div class="card-title">Low Stock Urgency</div><div class="card-value" id="low-stock-count">0</div></div>
+      <div class="card ai-pulse"><div class="card-title" style="color:#a5b4fc;">AI Demand Forecast</div><div class="card-value" id="ai-prediction" style="font-size:1.1rem; color:#e0e7ff;">Analyzing...</div></div>
+    </div>
+
+    <div class="workspace">
+      <div class="panel">
+        <h3 class="section-title">Stock Ledger</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr><th>Product</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="inventory-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h3 class="section-title">Add Stock</h3>
+          <form id="stock-form" onsubmit="event.preventDefault(); handleAddStock();">
+            <div class="form-group"><label>Product Name</label><input type="text" id="prod-name" required></div>
+            <div class="form-group">
+              <label>Category</label>
+              <select id="prod-cat">
+                <option value="Electronics">Electronics</option>
+                <option value="Apparel">Apparel</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Services">Services</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Units</label><input type="number" id="prod-qty" min="0" required></div>
+            <div class="form-group"><label>Unit Price (INR)</label><input type="number" id="prod-price" min="0" step="0.01" required></div>
+            <button type="submit">Save Stock</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3 class="section-title">Insights</h3>
+          <div id="psychology-insights"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="accounts-view" class="view-section">
+    <div class="dashboard-grid">
+      <div class="card"><div class="card-title">Total Invoiced</div><div class="card-value" id="total-invoiced">₹0</div></div>
+      <div class="card success"><div class="card-title">Payments Received</div><div class="card-value" id="payments-received">₹0</div></div>
+      <div class="card danger"><div class="card-title">Outstanding Due</div><div class="card-value" id="outstanding-due">₹0</div></div>
+      <div class="card admin"><div class="card-title">Invoice Count</div><div class="card-value" id="invoice-count">0</div></div>
+    </div>
+
+    <div class="workspace">
+      <div class="panel">
+        <h3 class="section-title">Create Invoice</h3>
+        <form onsubmit="event.preventDefault(); addInvoice();">
+          <div class="form-group"><label>Customer Name</label><input type="text" id="cust-name" required></div>
+          <div class="inline-row">
+            <div class="form-group"><label>Invoice Amount</label><input type="number" id="invoice-amount" min="0" step="0.01" required></div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="invoice-status">
+                <option value="unpaid">Unpaid</option>
+                <option value="partially-paid">Partially Paid</option>
+                <option value="paid">Paid</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" style="background:var(--accent-success);">Add Invoice</button>
+        </form>
+
+        <div style="height:1rem;"></div>
+
+        <h3 class="section-title">Record Payment</h3>
+        <form onsubmit="event.preventDefault(); recordPayment();">
+          <div class="form-group">
+            <label>Select Invoice</label>
+            <select id="payment-invoice"></select>
+          </div>
+          <div class="form-group">
+            <label>Payment Amount</label>
+            <input type="number" id="payment-amount" min="0" step="0.01" required>
+          </div>
+          <button type="submit">Save Payment</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3 class="section-title">Accounting Ledger</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr><th>Customer</th><th>Amount</th><th>Paid</th><th>Status</th></tr>
+            </thead>
+            <tbody id="accounts-tbody"></tbody>
+          </table>
+        </div>
+        <div class="small-note">Har user ka accounting data alag localStorage bucket me save ho raha hai.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-view" class="view-section">
+    <div class="dashboard-grid">
+      <div class="card admin"><div class="card-title">System Administrator</div><div class="card-value" style="font-size:1.25rem; color:var(--admin-purple);">Priya Roy</div></div>
+      <div class="card"><div class="card-title">Nodes Running</div><div class="card-value">4 Active</div></div>
+      <div class="card success"><div class="card-title">Efficiency Metric</div><div class="card-value">98.4%</div></div>
+    </div>
+    <div class="workspace">
+      <div class="panel">
+        <h3 class="section-title">Access Control</h3>
+        <div class="table-container">
+          <table>
+            <thead><tr><th>User Name</th><th>Role</th><th>Permissions</th><th>Status</th></tr></thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel" style="border-color:var(--admin-purple);">
+        <h3 class="section-title">Global Controls</h3>
+        <form onsubmit="event.preventDefault(); triggerSystemAlert();">
+          <div class="form-group">
+            <label>Operational Mode</label>
+            <select id="system-mode">
+              <option value="scaling">Aggressive Scaling Mode</option>
+              <option value="protective">Capital Protection Mode</option>
+            </select>
+          </div>
+          <button type="submit" class="admin-btn">Update Global Architecture</button>
+        </form>
+        <div id="admin-action-log" style="margin-top:1rem; font-size:0.85rem; color:var(--accent-success);"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const defaultUsers = [
+    { name: "Priya Roy", username: "priyaroy", pass: "priya123", role: "Super Admin", permissions: "Full Access", active: "Live Now" },
+    { name: "Ops Team", username: "ops", pass: "ops123", role: "Inventory Manager", permissions: "Read/Write", active: "Idle" }
+  ];
+
+  let userDatabase = [];
+  let currentUser = null;
+  let inventory = [];
+  let accounts = [];
+
+  const el = {
+    authGateway: document.getElementById('auth-gateway'),
+    mainSystem: document.getElementById('main-system'),
+    headerUserTag: document.getElementById('header-user-tag'),
+    loginUser: document.getElementById('login-user'),
+    loginPass: document.getElementById('login-pass'),
+    loginError: document.getElementById('login-error'),
+    regSuccess: document.getElementById('reg-success'),
+    recoverMsg: document.getElementById('recover-msg'),
+    inventoryTbody: document.getElementById('inventory-tbody'),
+    adminUsersTbody: document.getElementById('admin-users-tbody'),
+    totalValuation: document.getElementById('total-valuation'),
+    activeSkus: document.getElementById('active-skus'),
+    lowStockCount: document.getElementById('low-stock-count'),
+    aiPrediction: document.getElementById('ai-prediction'),
+    psychologyInsights: document.getElementById('psychology-insights'),
+    totalInvoiced: document.getElementById('total-invoiced'),
+    paymentsReceived: document.getElementById('payments-received'),
+    outstandingDue: document.getElementById('outstanding-due'),
+    invoiceCount: document.getElementById('invoice-count'),
+    accountsTbody: document.getElementById('accounts-tbody'),
+    paymentInvoice: document.getElementById('payment-invoice'),
+    adminActionLog: document.getElementById('admin-action-log'),
+    realtimeClock: document.getElementById('realtime-clock')
+  };
+
+  function usersKey() {
+    return 'inventory_os_users';
+  }
+
+  function userDataKey(username, type) {
+    return `inventory_os_${username}_${type}`;
+  }
+
+  function getDefaultInventory() {
+    return [
+      { id: 1, name: "Alpha Premium Box", category: "Electronics", qty: 45, price: 1200 },
+      { id: 2, name: "Smart Sync Cable", category: "Electronics", qty: 4, price: 450 }
+    ];
+  }
+
+  function loadUsers() {
+    const saved = localStorage.getItem(usersKey());
+    userDatabase = saved ? JSON.parse(saved) : defaultUsers;
+    if (!saved) localStorage.setItem(usersKey(), JSON.stringify(userDatabase));
+  }
+
+  function saveUsers() {
+    localStorage.setItem(usersKey(), JSON.stringify(userDatabase));
+  }
+
+  function loadUserData(username) {
+    const inv = localStorage.getItem(userDataKey(username, 'inventory'));
+    const acc = localStorage.getItem(userDataKey(username, 'accounts'));
+    inventory = inv ? JSON.parse(inv) : getDefaultInventory();
+    accounts = acc ? JSON.parse(acc) : [];
+  }
+
+  function saveUserData() {
+    if (!currentUser) return;
+    localStorage.setItem(userDataKey(currentUser.username, 'inventory'), JSON.stringify(inventory));
+    localStorage.setItem(userDataKey(currentUser.username, 'accounts'), JSON.stringify(accounts));
+  }
+
+  function switchAuthPanel(panelId) {
+    document.querySelectorAll('.auth-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(panelId).classList.add('active');
+    document.querySelectorAll('.status-msg').forEach(m => {
+      m.style.display = 'none';
+      m.className = 'status-msg';
+    });
+  }
+
+  function verifySignIn() {
+    const u = el.loginUser.value.trim().toLowerCase();
+    const p = el.loginPass.value;
+    el.loginError.style.display = 'none';
+
+    if (!u || !p) {
+      el.loginError.innerText = 'Username aur Password dono required hain.';
+      el.loginError.style.display = 'block';
+      return;
+    }
+
+    const user = userDatabase.find(x => x.username === u && x.pass === p);
+    if (!user) {
+      el.loginError.innerText = 'Invalid Username or Password.';
+      el.loginError.style.display = 'block';
+      return;
+    }
+
+    currentUser = user;
+    loadUserData(currentUser.username);
+    el.headerUserTag.innerText = `${currentUser.name} • ${currentUser.role}`;
+    el.authGateway.style.display = 'none';
+    el.mainSystem.style.display = 'block';
+    applyRolePermissions();
+    renderAll();
+  }
+
+  function executeSignUp() {
+    const name = document.getElementById('reg-name').value.trim();
+    const user = document.getElementById('reg-user').value.trim().toLowerCase();
+    const pass = document.getElementById('reg-pass').value;
+
+    el.regSuccess.style.display = 'none';
+
+    if (!name || !user || !pass) {
+      alert('Saare fields required hain.');
+      return;
+    }
+    if (pass.length < 8) {
+      alert('Password kam se kam 8 characters ka hona chahiye.');
+      return;
+    }
+    if (userDatabase.some(u => u.username === user)) {
+      alert('Ye username already exist karta hai.');
+      return;
+    }
+
+    userDatabase.push({
+      name, username: user, pass,
+      role: 'Standard Executive',
+      permissions: 'Read / Write Only',
+      active: 'Offline'
+    });
+    saveUsers();
+
+    el.regSuccess.className = 'status-msg success';
+    el.regSuccess.innerText = 'Account registered successfully. Ab Sign In karo.';
+    el.regSuccess.style.display = 'block';
+
+    setTimeout(() => {
+      document.getElementById('reg-name').value = '';
+      document.getElementById('reg-user').value = '';
+      document.getElementById('reg-pass').value = '';
+      switchAuthPanel('panel-signin');
+    }, 1200);
+  }
+
+  function executeRecovery() {
+    const user = document.getElementById('recover-user').value.trim().toLowerCase();
+    el.recoverMsg.style.display = 'block';
+    el.recoverMsg.className = 'status-msg';
+
+    const account = userDatabase.find(u => u.username === user);
+    if (account) {
+      el.recoverMsg.classList.add('success');
+      el.recoverMsg.innerText = 'Recovery protocol triggered. Reset instructions demo mode me send kar diye gaye.';
+    } else {
+      el.recoverMsg.classList.add('error');
+      el.recoverMsg.innerText = 'Username records me nahi mila.';
+    }
+  }
+
+  function terminateSession() {
+    saveUserData();
+    currentUser = null;
+    inventory = [];
+    accounts = [];
+    el.loginUser.value = '';
+    el.loginPass.value = '';
+    el.mainSystem.style.display = 'none';
+    el.authGateway.style.display = 'flex';
+    switchAuthPanel('panel-signin');
+  }
+
+  function applyRolePermissions() {
+    const adminTab = document.querySelector('.admin-tab-btn');
+    adminTab.style.display = currentUser && currentUser.role === 'Super Admin' ? 'inline-flex' : 'none';
+  }
+
+  function switchTab(viewId, element) {
+    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+    element.classList.add('active');
+  }
+
+  function updateClock() {
+    el.realtimeClock.textContent = new Date().toLocaleString();
+  }
+
+  function renderInventory() {
+    let rows = '';
+    let totalValuation = 0;
+    let lowStockCount = 0;
+
+    for (const item of inventory) {
+      totalValuation += item.qty * item.price;
+      let badge = '';
+      if (item.qty === 0) {
+        badge = '<span class="badge out">Out of Stock</span>';
+        lowStockCount++;
+      } else if (item.qty <= 10) {
+        badge = '<span class="badge low">Low Stock</span>';
+        lowStockCount++;
+      } else {
+        badge = '<span class="badge in-stock">Optimal</span>';
+      }
+
+      rows += `
+        <tr>
+          <td style="font-weight:600;">${item.name}</td>
+          <td>${item.category}</td>
+          <td>${item.qty}</td>
+          <td>₹${Number(item.price).toFixed(2)}</td>
+          <td>${badge}</td>
+          <td><button class="action-btn" onclick="purgeItem(${item.id})">Purge</button></td>
+        </tr>
+      `;
+    }
+
+    el.inventoryTbody.innerHTML = rows;
+    el.totalValuation.textContent = `₹${totalValuation.toLocaleString('en-IN')}`;
+    el.activeSkus.textContent = inventory.length;
+    el.lowStockCount.textContent = lowStockCount;
+
+    if (lowStockCount > 0) {
+      el.aiPrediction.textContent = 'High Risk: Restock Urgent';
+      el.aiPrediction.style.color = 'var(--accent-danger)';
+      el.psychologyInsights.innerHTML = `<div class="ai-suggestion" style="border-color:var(--accent-danger);"><strong>Scarcity Bias:</strong> Low stock items ko priority do.</div>`;
+    } else {
+      el.aiPrediction.textContent = 'Velocity Stable';
+      el.aiPrediction.style.color = 'var(--accent-success)';
+      el.psychologyInsights.innerHTML = `<div class="ai-suggestion"><strong>Capital Efficiency:</strong> Inventory healthy hai.</div>`;
+    }
+  }
+
+  function renderAccounts() {
+    let totalInvoiced = 0;
+    let paymentsReceived = 0;
+    let due = 0;
+
+    el.accountsTbody.innerHTML = accounts.map(a => {
+      totalInvoiced += a.amount;
+      paymentsReceived += a.paid;
+      due += (a.amount - a.paid);
+      const statusClass = a.status === 'paid' ? 'in-stock' : a.status === 'partially-paid' ? 'low' : 'out';
+      return `
+        <tr>
+          <td>${a.customer}</td>
+          <td>₹${a.amount.toLocaleString('en-IN')}</td>
+          <td>₹${a.paid.toLocaleString('en-IN')}</td>
+          <td><span class="badge ${statusClass}">${a.status}</span></td>
+        </tr>
+      `;
+    }).join('');
+
+    el.paymentInvoice.innerHTML = accounts.length
+      ? accounts.map(a => `<option value="${a.id}">${a.customer} — ₹${(a.amount - a.paid).toLocaleString('en-IN')} due</option>`).join('')
+      : `<option value="">No invoices available</option>`;
+
+    el.totalInvoiced.textContent = `₹${totalInvoiced.toLocaleString('en-IN')}`;
+    el.paymentsReceived.textContent = `₹${paymentsReceived.toLocaleString('en-IN')}`;
+    el.outstandingDue.textContent = `₹${due.toLocaleString('en-IN')}`;
+    el.invoiceCount.textContent = accounts.length;
+  }
+
+  function renderAdmins() {
+    el.adminUsersTbody.innerHTML = userDatabase.map(u => `
+      <tr>
+        <td>${u.name}</td>
+        <td><span class="badge admin-role">${u.role}</span></td>
+        <td>${u.permissions}</td>
+        <td>● ${u.active}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderAll() {
+    renderInventory();
+    renderAccounts();
+    renderAdmins();
+    saveUserData();
+  }
+
+  function handleAddStock() {
+    const name = document.getElementById('prod-name').value.trim();
+    const category = document.getElementById('prod-cat').value;
+    const qty = parseInt(document.getElementById('prod-qty').value, 10);
+    const price = parseFloat(document.getElementById('prod-price').value);
+
+    if (!name) { alert('Product name required hai.'); return; }
+    if (isNaN(qty) || qty < 0) { alert('Quantity 0 ya usse zyada honi chahiye.'); return; }
+    if (isNaN(price) || price < 0) { alert('Price 0 ya usse zyada honi chahiye.'); return; }
+
+    inventory.push({ id: Date.now(), name, category, qty, price });
+    document.getElementById('stock-form').reset();
+    renderAll();
+  }
+
+  function purgeItem(id) {
+    inventory = inventory.filter(item => item.id !== id);
+    renderAll();
+  }
+
+  function addInvoice() {
+    const name = document.getElementById('cust-name').value.trim();
+    const amount = parseFloat(document.getElementById('invoice-amount').value);
+    const status = document.getElementById('invoice-status').value;
+
+    if (!name) { alert('Customer name required hai.'); return; }
+    if (isNaN(amount) || amount <= 0) { alert('Valid invoice amount do.'); return; }
+
+    const paidAmount = status === 'paid' ? amount : status === 'partially-paid' ? amount / 2 : 0;
+
+    accounts.push({
+      id: Date.now(),
+      customer: name,
+      amount,
+      paid: paidAmount,
+      status
+    });
+
+    document.querySelectorAll('#accounts-view form')[0].reset();
+    renderAll();
+  }
+
+  function recordPayment() {
+    const invId = Number(document.getElementById('payment-invoice').value);
+    const payAmt = parseFloat(document.getElementById('payment-amount').value);
+
+    if (!invId || isNaN(payAmt) || payAmt <= 0) {
+      alert('Invoice aur payment amount valid hona chahiye.');
+      return;
+    }
+
+    const inv = accounts.find(a => a.id === invId);
+    if (!inv) { alert('Invoice nahi mila.'); return; }
+
+    inv.paid = Math.min(inv.amount, inv.paid + payAmt);
+    inv.status = inv.paid >= inv.amount ? 'paid' : inv.paid > 0 ? 'partially-paid' : 'unpaid';
+    document.querySelectorAll('#accounts-view form')[1].reset();
+    renderAll();
+  }
+
+  function triggerSystemAlert() {
+    if (!currentUser || currentUser.role !== 'Super Admin') {
+      alert('Aapko is action ke liye permission nahi hai.');
+      return;
+    }
+    el.adminActionLog.textContent = '✓ Global architecture mode optimized.';
+    setTimeout(() => { el.adminActionLog.textContent = ''; }, 2400);
+  }
+
+  function boot() {
+    loadUsers();
+    updateClock();
+    setInterval(updateClock, 1000);
+  }
+
+  boot();
+</script>
+</body>
+</html>
